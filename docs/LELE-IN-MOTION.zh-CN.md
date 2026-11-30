@@ -22,7 +22,7 @@
 | `--motion-settle` | 320ms | 导航文字回到原位、Works 剧照放大 |
 | `--ease-out` | cubic-bezier(.22,1,.36,1) | 开始快、结束轻 |
 
-例如：“把第四版的 `--motion-settle` 改成 280ms，其余不变。”页面切换另用 180ms 的短过渡。`src/motion.js` 不再读取这些时长；它负责鼠标位移、页面预加载、图片载入和复制邮箱。系统开启“减少动态效果”时，磁吸、放大和页面过渡会停用，页面链接与内容照常使用。
+例如：“把第四版的 `--motion-settle` 改成 280ms，其余不变。”页面切换另用 180ms 的短过渡：Works、影片页与联系页之间，顶部 logo 和导航保持不动，作品剧照与影片封面连成一张图；进出首页时整页淡入淡出，首页 logo 与橙、蓝线条始终一起出现，不单独飞行。`src/motion.js` 不再读取这些时长；它负责鼠标位移、页面预加载、图片载入和复制邮箱。系统开启“减少动态效果”时，磁吸、放大和页面过渡会停用，页面链接与内容照常使用。
 
 ## 文件在哪里
 
@@ -80,6 +80,6 @@ npm run check
 
 随后在浏览器查看首页、Works、影片页和联系页，检查键盘导航、复制邮箱、手机宽度与减少动态效果。结构检查通过不等于这些实际体验已经检查，测试范围见 `docs/VALIDATION.md`。
 
-正式网站由 `.github/workflows/publish-site.yml` 发布：合并到 `main` 后自动构建并上传 `site/` 到现有 GitHub Pages。查看工作流完成状态，再打开公开页面确认。
+正式网站由 `.github/workflows/publish-site.yml` 发布：每个 pull request 都会运行 `npm run test:browser`（`scripts/browser-test.mjs`），在 Chromium 中检查各页面在多种屏幕尺寸下无错误、无横向滚动、首页适配、点击流程、同页链接不闪烁、返回时图片不飞出、键盘与复制邮箱、404 页面。合并到 `main` 后同样先测试，全部通过才上传 `site/` 到现有 GitHub Pages。查看工作流完成状态，再打开公开页面确认。
 
 Sites 上的四版比较预览是另一份部署，GitHub 更新不会自动更新它；需要时应更新 `.openai/hosting.json` 指向的已有 Site，不新建替代站点。`lelefilms.com` 的域名连接是另一项配置，不能由推送代码推断已经完成；见 `docs/LAUNCH-LELEFILMS.md`。

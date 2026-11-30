@@ -12,7 +12,9 @@
 .motion-home{position:relative;padding:clamp(120px,min(34svh,100svh - 530px),350px) 52px 40px}
 .home-composition{position:relative;max-width:1080px;margin:auto}
 .motion-home .navigation-home .nav-contact{right:0}
-/* The logo's own focus ring stays inside the logo's page-change layer, under the bars. The navigation draws the ring instead, above the bars, at the logo's size. */
+/* The home logo belongs to its orange and blue bars, so it fades with them instead of flying to or from the small header logo; flying, it arrived before or left after its bars. */
+.motion-home .navigation-home .brand{view-transition-name:none}
+/* The logo's own focus ring stays inside the logo's layer (it is centred with a transform), under the bars. The navigation draws the ring instead, above the bars, at the logo's size. */
 .motion-home .navigation-home{--brand-size:200px}.motion-home .navigation-home .brand{width:var(--brand-size)}.motion-home .navigation-home .brand:focus-visible{outline:none}.motion-home .navigation-home:has(.brand:focus-visible)::after{content:'';position:absolute;top:0;left:0;right:0;margin-inline:auto;width:var(--brand-size);aspect-ratio:1;outline:2px solid var(--blue);outline-offset:7px;z-index:4;pointer-events:none}
 @media(max-width:760px){.motion-home .navigation-home{--brand-size:150px}}@media(max-width:600px){.motion-home .navigation-home{--brand-size:140px}}
 /* Skip to content moves keyboard focus to the content without drawing a ring around the whole page. */

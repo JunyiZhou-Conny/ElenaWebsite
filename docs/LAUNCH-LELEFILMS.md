@@ -52,4 +52,4 @@ These DNS values come from GitHub’s documentation (“Managing a custom domain
 
 ## Updating the site later
 
-Edit `content/elena.json` (shared facts) or `src/motion.*` (Edition 04), run `npm run build` and `npm run check`, and merge into `main`. The workflow publishes the change within a few minutes. The design preview in `dist/` is updated by the same build and published separately to the existing Site.
+Edit `content/elena.json` (shared facts) or `src/motion.*` (Edition 04), run `npm run build` and `npm run check`, and merge into `main`. The workflow tests the site in a browser (`npm run test:browser`) and publishes the change within a few minutes only if every check passes; pull requests get the same test before merging. The design preview in `dist/` is updated by the same build and published separately to the existing Site.
