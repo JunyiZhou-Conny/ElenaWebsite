@@ -29,6 +29,8 @@ if (!navigator.connection?.saveData && !/2g/.test(navigator.connection?.effectiv
     if (!anchor || anchor.target || anchor.origin !== location.origin || anchor.pathname === location.pathname || prepared.has(anchor.href)) return;
     prepared.add(anchor.href);
     document.head.append(Object.assign(document.createElement('link'), {rel: 'prefetch', href: anchor.href}));
+    // The Works link also warms the film still, choosing the same file the Works page will pick for this screen.
+    if (anchor.dataset.stillSrcset) Object.assign(new Image(), {sizes: anchor.dataset.stillSizes, srcset: anchor.dataset.stillSrcset});
   };
   document.addEventListener('pointerover', prepare, {passive: true});
   document.addEventListener('focusin', prepare);

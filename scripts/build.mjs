@@ -14,8 +14,8 @@ for (const theme of ['quiet','studio','compare']) {
  await writeFile(new URL('index.html',folder),render(theme,content));
 }
 await writeFile(new URL('404.html',root),'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found — LELE Films</title><body style="background:#161412;color:#eee;font:20px Arial;padding:10vw"><h1>This frame is missing.</h1><p><a style="color:inherit" href="/">Return to LELE Films</a></p></body></html>');
-// A new URL when either motion asset changes prevents returning visitors seeing stale CSS/JS.
-const motionAssets = await Promise.all(['motion.css','motion.js'].map(file => readFile(new URL(`../src/${file}`, import.meta.url))));
+// A new URL when any Edition 04 stylesheet or script changes prevents returning visitors seeing stale CSS/JS.
+const motionAssets = await Promise.all(['elena.css','motion.css','motion.js'].map(file => readFile(new URL(`../src/${file}`, import.meta.url))));
 const assetVersion = createHash('sha256').update(Buffer.concat(motionAssets)).digest('hex').slice(0,12);
 const elena = JSON.parse(await readFile(new URL('../content/elena.json', import.meta.url), 'utf8'));
 for (const file of ['elena.css', 'elena.js']) await cp(new URL(`../src/${file}`, import.meta.url), new URL(`elena/${file}`, root));
@@ -24,8 +24,12 @@ for (const page of elenaPages) {
  await mkdir(folder, {recursive:true});
  await writeFile(new URL('index.html', folder), renderElena(page, elena));
 }
+// Edition 04 shares Elena's layout styles but brings its own trimmed fonts (in motion.css), so its copy of elena.css leaves out the original font files.
+// Two faces with the same name would make the browser fetch both whenever a character such as Chinese text is in neither.
+const motionBase = (await readFile(new URL('../src/elena.css', import.meta.url), 'utf8')).replace(/@font-face\{[^}]*\}\n?/g, '');
 await mkdir(new URL('motion/', root), { recursive: true });
 for (const file of ['motion.css','motion.js']) await cp(new URL(`../src/${file}`, import.meta.url), new URL(`motion/${file}`, root));
+await writeFile(new URL('motion/elena-base.css', root), motionBase);
 for (const page of motionPages) {
  const folder = new URL(page, root);
  await mkdir(folder, {recursive:true});
@@ -35,10 +39,11 @@ for (const page of motionPages) {
 const site = new URL('../site/', import.meta.url);
 await rm(site, {recursive:true, force:true});
 await mkdir(new URL('motion/', site), {recursive:true});
-await cp(new URL('../public/elena/', import.meta.url), new URL('elena/', site), {recursive:true});
-await cp(new URL('../public/motion/', import.meta.url), new URL('motion/', site), {recursive:true});
-await cp(new URL('../src/elena.css', import.meta.url), new URL('elena/elena.css', site));
+await cp(new URL('../public/elena/', import.meta.url), new URL('elena/', site), {recursive:true, filter: source => !source.includes('/elena/fonts')});
+// The retired sticker artwork stays in public/ as a design record but is not published.
+await cp(new URL('../public/motion/', import.meta.url), new URL('motion/', site), {recursive:true, filter: source => !source.includes('/motion/stickers')});
 for (const file of ['motion.css','motion.js']) await cp(new URL(`../src/${file}`, import.meta.url), new URL(`motion/${file}`, site));
+await writeFile(new URL('motion/elena-base.css', site), motionBase);
 for (const page of sitePages) {
  const folder = new URL(page || './', site);
  await mkdir(folder, {recursive:true});

@@ -32,14 +32,16 @@
 | `src/motion.mjs` | 第四版四个页面的结构，同时生成正式网站 |
 | `src/motion.css` | 第四版的视觉、手机排版与动效节奏 |
 | `src/motion.js` | 轻柔导航、页面预加载、作品图片载入和复制邮箱 |
-| `public/motion/images/elena-director.png` | 导演照片，从 Elena 提供的 review 截图提取，354 × 632px |
-| `public/elena/` | 沿用的原始 logo、字体与真实剧照 |
+| `public/motion/images/elena-director.webp` | 导演照片，从 Elena 提供的 review 截图提取，354 × 632px（WebP，约 16 KB） |
+| `public/motion/images/lele-logo-420.webp` | 第四版导航用的 logo，由原始 logo 缩小为 420px WebP，画面不变 |
+| `public/motion/fonts/` | 第四版专用字体：原始字体只保留页面用到的拉丁字符、标点和箭头，转为 woff2，附原 OFL 许可证 |
+| `public/elena/` | 沿用的原始 logo、字体与真实剧照（第三版继续使用原始字体） |
 | `public/motion/stickers/` | 早期设计的贴纸素材；当前页面不显示 |
 | `docs/MOTION-STICKER-PROMPTS.json` | 早期贴纸实验的提示词，保留作为来源记录 |
 | `dist/` | 自动生成的四版设计比较预览 |
 | `site/` | 自动生成的正式网站，第四版位于根目录 |
 
-第四版引入原稿的基础样式，再用自己的样式覆盖。若希望只调整第四版，请勿修改 `src/elena.css`。不要直接修改 `dist/` 或 `site/`，运行 `npm run build` 会重新生成两者。
+第四版引入原稿的基础样式，再用自己的样式覆盖。构建时会生成 `motion/elena-base.css`：内容与 `src/elena.css` 相同，只去掉原始字体声明，第四版改用 `public/motion/fonts/` 的精简字体。如果页面新增了特殊字符（例如新的符号或带重音的字母），请让 Codex 重新生成精简字体。若希望只调整第四版，请勿修改 `src/elena.css`。不要直接修改 `dist/` 或 `site/`，运行 `npm run build` 会重新生成两者。
 
 ## 自然语言修改示例
 

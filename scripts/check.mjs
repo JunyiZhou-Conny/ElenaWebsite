@@ -64,10 +64,16 @@ for(const page of sitePages){
   if(target.startsWith('#'))assert(ids.includes(target.slice(1)),'Broken anchor '+target+' in site/'+page);
   else await access(resolve(dirname(filename),target.split(/[?#]/)[0].replace(/\/$/,'/index.html')));
  }
+ // Responsive candidates, including the still the Works link warms in advance.
+ for(const [,list] of html.matchAll(/(?:srcset|data-still-srcset)="([^"]+)"/g))for(const candidate of list.split(','))await access(resolve(dirname(filename),candidate.trim().split(/\s+/)[0]));
 }
 for(const file of ['404.html','robots.txt','sitemap.xml'])await access(resolve(root,'site',file));
-const siteCss=await readFile(resolve(root,'site/elena/elena.css'),'utf8');
-for(const [,file] of siteCss.matchAll(/url\(['"]([^'"]+)['"]\)/g)) await access(resolve(root,'site/elena',file));
+// Edition 04's own trimmed fonts must exist next to its stylesheet in both deployments, and its copy of the shared styles must not declare the original fonts a second time.
+for(const folder of ['site/motion','dist/motion']){
+ const css=await readFile(resolve(root,folder,'motion.css'),'utf8');
+ for(const [,file] of css.matchAll(/url\(['"]([^'"]+)['"]\)/g)) await access(resolve(root,folder,file));
+ assert(!/@font-face|url\(/.test(await readFile(resolve(root,folder,'elena-base.css'),'utf8')),'Edition 04 must not load the original font files: '+folder+'/elena-base.css');
+}
 console.log(`Checked the public website: ${sitePages.length} pages for ${siteOrigin}, open to search engines, no design-study links.`);
 
 // Elena's October 8 review applies to Edition 04 in both the design preview and public site.
