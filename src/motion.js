@@ -9,11 +9,21 @@ reducedMotion.addEventListener('change', () => cleanup.forEach(fn => fn()));
 // iOS Safari only shows :active pressed states when the page listens for touches.
 document.addEventListener('touchstart', () => {}, {passive: true});
 
-// Page changes: a shared picture or label that is off screen when the page is left would fly in from far away; let it fade with the page instead.
+// Page changes: a shared picture or label that is off screen on either page would fly in from far away; let it fade with the page instead.
+// Back and Forward restore the scroll before the new page is shown, so the arriving page is checked too.
 const shared = '.film-cover, .project-frame, .brand, .nav-works, .nav-contact';
+const offscreen = () => [...document.querySelectorAll(shared)].filter(el => { const box = el.getBoundingClientRect(); return box.bottom < 0 || box.top > innerHeight; });
 addEventListener('pageswap', event => {
   if (!event.viewTransition) return;
-  document.querySelectorAll(shared).forEach(el => { const box = el.getBoundingClientRect(); if (box.bottom < 0 || box.top > innerHeight) el.style.viewTransitionName = 'none'; });
+  // A link to the page already open reloads it; fading the identical page in and out only flickers.
+  if (event.activation?.entry?.url === location.href) return event.viewTransition.skipTransition();
+  offscreen().forEach(el => { el.style.viewTransitionName = 'none'; });
+});
+addEventListener('pagereveal', event => {
+  if (!event.viewTransition) return;
+  const away = offscreen();
+  away.forEach(el => { el.style.viewTransitionName = 'none'; });
+  event.viewTransition.finished.finally(() => away.forEach(el => { el.style.viewTransitionName = ''; }));
 });
 addEventListener('pageshow', () => document.querySelectorAll(shared).forEach(el => { el.style.viewTransitionName = ''; }));
 
