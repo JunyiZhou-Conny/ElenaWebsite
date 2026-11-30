@@ -10,9 +10,13 @@ reducedMotion.addEventListener('change', () => cleanup.forEach(fn => fn()));
 document.addEventListener('touchstart', () => {}, {passive: true});
 
 // Page changes: a shared picture or label that is off screen when the page is left would fly in from far away; let it fade with the page instead.
+// The arriving page does the same check in a small script in <head> (src/motion.mjs), which runs early enough for Back and Forward.
 const shared = '.film-cover, .project-frame, .brand, .nav-works, .nav-contact';
 addEventListener('pageswap', event => {
   if (!event.viewTransition) return;
+  // A link to the page already open reloads it; fading the identical page in and out only flickers. A #fragment or ?query does not make it a different page.
+  const to = event.activation?.entry?.url && new URL(event.activation.entry.url);
+  if (to && to.origin === location.origin && to.pathname === location.pathname) return event.viewTransition.skipTransition();
   document.querySelectorAll(shared).forEach(el => { const box = el.getBoundingClientRect(); if (box.bottom < 0 || box.top > innerHeight) el.style.viewTransitionName = 'none'; });
 });
 addEventListener('pageshow', () => document.querySelectorAll(shared).forEach(el => { el.style.viewTransitionName = ''; }));
