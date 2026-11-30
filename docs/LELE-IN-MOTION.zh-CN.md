@@ -80,6 +80,6 @@ npm run check
 
 随后在浏览器查看首页、Works、影片页和联系页，检查键盘导航、复制邮箱、手机宽度与减少动态效果。结构检查通过不等于这些实际体验已经检查，测试范围见 `docs/VALIDATION.md`。
 
-正式网站由 `.github/workflows/publish-site.yml` 发布：合并到 `main` 后自动构建并上传 `site/` 到现有 GitHub Pages。查看工作流完成状态，再打开公开页面确认。
+正式网站由 `.github/workflows/publish-site.yml` 发布：每个 pull request 都会运行 `npm run test:browser`（`scripts/browser-test.mjs`），在 Chromium 中检查各页面在多种屏幕尺寸下无错误、无横向滚动、首页适配、点击流程、同页链接不闪烁、返回时图片不飞出、键盘与复制邮箱、404 页面。合并到 `main` 后同样先测试，全部通过才上传 `site/` 到现有 GitHub Pages。查看工作流完成状态，再打开公开页面确认。
 
 Sites 上的四版比较预览是另一份部署，GitHub 更新不会自动更新它；需要时应更新 `.openai/hosting.json` 指向的已有 Site，不新建替代站点。`lelefilms.com` 的域名连接是另一项配置，不能由推送代码推断已经完成；见 `docs/LAUNCH-LELEFILMS.md`。

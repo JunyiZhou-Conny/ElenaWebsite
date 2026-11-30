@@ -1,24 +1,48 @@
-# Publishes the public website (site/, built from src/ and content/) to GitHub Pages, which serves lelefilms.com.
-# Runs on every change to main, or by hand from the Actions tab. The design preview (dist/) is not published here.
+# Tests the public website (site/, built from src/ and content/) in a real browser, then publishes it to GitHub Pages, which serves lelefilms.com.
+# Pull requests are tested only. A change to main is tested and, if every check passes, published. It can also be run by hand from the Actions tab.
+# The design preview (dist/) is not published here.
 name: Publish lelefilms.com
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-# Let a publish that has started finish; a newer change publishes right after it.
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
+  test:
+    name: Test the website
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build and check
+        run: npm run build && npm run check
+      # Playwright drives Chromium for the browser test. It is installed here only, so the site itself stays dependency-free.
+      - name: Install the test browser
+        run: npm install --no-save --no-audit --no-fund playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Test in the browser
+        run: npm run test:browser
+
   publish:
+    name: Publish
+    needs: test
+    if: github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    # Let a publish that has started finish; a newer change publishes right after it.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

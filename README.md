@@ -52,7 +52,8 @@ npm run dev
 | `src/site.js` | 作品弹窗、Vimeo 播放、开场图运动开关 |
 | `dist/` | 自动生成的设计预览（四个版本）；不要在这里手工修改 |
 | `site/` | 自动生成的正式网站（第四版，供 lelefilms.com 使用）；不要在这里手工修改 |
-| `.github/workflows/publish-site.yml` | `main` 有更新时自动发布 `site/` 到 GitHub Pages |
+| `.github/workflows/publish-site.yml` | 每个 pull request 都在浏览器中自动测试；`main` 有更新时先测试，全部通过才发布 `site/` 到 GitHub Pages |
+| `scripts/browser-test.mjs` | 浏览器自动测试（`npm run test:browser`）：像访客一样打开正式网站，检查错误、手机排版、页面切换、键盘与复制邮箱 |
 | `docs/ELENA-GUIDE.zh-CN.md` | Elena 用自然语言维护网站的说明 |
 | `docs/SOURCES.md` | 内容和素材来源、哪些是已验证事实 |
 | `docs/CONTENT-TEMPLATE.json` | 添加项目和团队成员时使用的空模板 |
@@ -82,7 +83,15 @@ npm run check
 
 当前 Sites 项目标识在 `.openai/hosting.json`，后续让 Codex 更新这个已有 Site，避免每次新建站点。GitHub push 本身不会自动更新 Sites；需要完成 Sites 发布。
 
-正式网站已选用第四版，首页在 `/`，使用真实邮箱，不显示对比工具条。合并到 `main` 会由 GitHub Actions 构建并发布 `site/`；发布后检查工作流和公开页面。自定义域名仍须单独完成 DNS 连接，步骤见 `docs/LAUNCH-LELEFILMS.md`。
+正式网站已选用第四版，首页在 `/`，使用真实邮箱，不显示对比工具条。合并到 `main` 会由 GitHub Actions 构建、在浏览器中测试，全部通过后才发布 `site/`；测试失败时网站保持原样，Actions 页面会用简短的英文写明哪一项失败。发布后检查工作流和公开页面。
+
+在自己的电脑上运行浏览器测试（第一次需要安装测试浏览器，不会写入项目文件）：
+
+```sh
+npm install --no-save playwright@1.63.0 && npx playwright install chromium
+npm run build
+npm run test:browser
+```自定义域名仍须单独完成 DNS 连接，步骤见 `docs/LAUNCH-LELEFILMS.md`。
 
 ## Elena 原稿版（2026-10-06）
 
