@@ -47,6 +47,8 @@ const watchArrivals = context => context.addInitScript(() => addEventListener('p
       .filter(el => { const box = el.getBoundingClientRect(); return (box.bottom < 0 || box.top > innerHeight) && getComputedStyle(el).viewTransitionName !== 'none'; })
       .map(el => el.className);
     sessionStorage.setItem('flying', flying.join(', '));
+    // Pictures or labels that travel from their place on the old page to their place on the new one.
+    sessionStorage.setItem('travelling', document.getAnimations().map(a => a.effect?.pseudoElement || '').filter(p => p.startsWith('::view-transition-group(') && p !== '::view-transition-group(root)').map(p => p.slice(24, -1)).join(' '));
   }, () => {});
 }));
 const settle = page => page.waitForLoadState('networkidle').then(() => page.waitForTimeout(400));
@@ -126,6 +128,23 @@ await check('A link to the page already open does not flicker; links to other pa
   // A link to a different page should still have its short page change; otherwise the check above proves nothing.
   const control = await arrive('', 'a.nav-works');
   if (control !== 'animated') problems.push(`Home → Works arrived ${control}; this browser may not support page-change animations`);
+  await context.close();
+  if (problems.length) fail(problems.join('\n'));
+});
+
+await check('The home logo arrives and leaves with its orange and blue bars instead of flying on its own', async () => {
+  const context = await browser.newContext(desktop); await watchArrivals(context);
+  const page = await context.newPage(), problems = [];
+  for (const [start, selector] of [['contact/', 'a.brand'], ['works/', 'a.brand'], ['', 'a.nav-contact'], ['', 'a.nav-works']]) {
+    await page.goto(base + start, {waitUntil: 'networkidle'}); await page.evaluate(() => sessionStorage.setItem('travelling', 'not recorded'));
+    await page.click(selector); await settle(page);
+    const travelling = await page.evaluate(() => sessionStorage.getItem('travelling'));
+    if (travelling === 'not recorded') problems.push(`/${start} → ${new URL(page.url()).pathname}: page change was not animated`);
+    else if (travelling.split(' ').includes('lele-brand')) problems.push(`/${start} → ${new URL(page.url()).pathname}: the logo flies separately from the bars`);
+  }
+  // Between the other pages the logo is in the same place and should stay put as one shared picture.
+  await page.goto(base + 'contact/', {waitUntil: 'networkidle'}); await page.click('a.nav-works'); await settle(page);
+  if (!(await page.evaluate(() => sessionStorage.getItem('travelling'))).split(' ').includes('lele-brand')) problems.push('Contact → Works: the header logo no longer stays put');
   await context.close();
   if (problems.length) fail(problems.join('\n'));
 });
