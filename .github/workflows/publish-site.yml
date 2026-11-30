@@ -12,6 +12,12 @@ on:
 permissions:
   contents: read
 
+# Changes to main test and publish one at a time, in order, so an older change can never be published after a newer one.
+# A pull request's runs are grouped by pull request, and a new push replaces a run still in progress.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('test-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     name: Test the website
@@ -39,10 +45,6 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    # Let a publish that has started finish; a newer change publishes right after it.
-    concurrency:
-      group: pages
-      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
