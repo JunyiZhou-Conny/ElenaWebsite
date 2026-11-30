@@ -78,3 +78,7 @@ There are no analytics, cookies set by application code, contact-form backend or
 ## Elena 修改 — 2026-10-10
 
 Elena 要求从影片页 “Supported By” 列表删除 “2026-27 Firelight Documentary Lab”，其余条目保持不变。已从 `content/elena.json` 删除该项；`/elena/`、`/motion/` 和正式网站共用这份内容，因此三处同步删除。
+
+## Elena 修改 — 2026-11-30
+
+Elena 要求在 “Supported By” 列表末尾加两项：“2026-27 Firelight Documentary Lab”（公布后恢复）和 “2026 SmallRig Social Impact Image Pitching Sessions / 第二届SmallRig公益影像创投会”；并在 Press 末尾按她给的顺序加五个链接（Firelight Media、Complex、Tha Culture Report、Realscreen、Documentary Television）。原有条目不变。条目与链接由作者提供；`label` 只用于 `/elena/` 版，第四版与正式网站显示原始 URL。
