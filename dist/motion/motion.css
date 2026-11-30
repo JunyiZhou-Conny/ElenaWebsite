@@ -12,10 +12,11 @@
 .motion-home{position:relative;padding:clamp(120px,min(34svh,100svh - 530px),350px) 52px 40px}
 .home-composition{position:relative;max-width:1080px;margin:auto}
 .motion-home .navigation-home .nav-contact{right:0}
-/* The logo is centred without a transform so that, while it has keyboard focus, its ring can be drawn above the bars instead of being crossed by them. */
-.motion-home .navigation-home .brand{left:0;right:0;margin-inline:auto;transform:none}.motion-home .navigation-home .brand:focus-visible{z-index:auto;outline:none}.motion-home .navigation-home .brand:focus-visible::after{content:'';position:absolute;inset:0;outline:2px solid var(--blue);outline-offset:7px;z-index:4;pointer-events:none}
+/* The logo's own focus ring stays inside the logo's page-change layer, under the bars. The navigation draws the ring instead, above the bars, at the logo's size. */
+.motion-home .navigation-home{--brand-size:200px}.motion-home .navigation-home .brand{width:var(--brand-size)}.motion-home .navigation-home .brand:focus-visible{outline:none}.motion-home .navigation-home:has(.brand:focus-visible)::after{content:'';position:absolute;top:0;left:0;right:0;margin-inline:auto;width:var(--brand-size);aspect-ratio:1;outline:2px solid var(--blue);outline-offset:7px;z-index:4;pointer-events:none}
+@media(max-width:760px){.motion-home .navigation-home{--brand-size:150px}}@media(max-width:600px){.motion-home .navigation-home{--brand-size:140px}}
 /* Skip to content moves keyboard focus to the content without drawing a ring around the whole page. */
-.motion-page [tabindex="-1"]:focus{outline:none}
+.motion-page [tabindex="-1"]:focus{outline:none}.nowrap{white-space:nowrap}
 .motion-home .company-intro{margin-top:120px}
 .home-note{margin-top:35px;text-align:center;color:var(--quiet);font-size:11px}
 /* Between phone and desktop sizes the labels scale down so CONTACT does not crowd the logo; each keeps its distance above its bar. */
@@ -57,7 +58,7 @@
 @media(max-width:760px){.motion-contact{font-size:17px;line-height:1.55}}
 @media(max-width:600px){
  .edition-footer{padding:24px;font-size:10px;gap:12px;letter-spacing:0}.edition-footer a{padding:10px 0;margin:-10px 0}
- .motion-home{padding:clamp(24px,100svh - 300px,180px) 24px 45px}.motion-home .navigation-home{width:100%;height:205px}.motion-home .navigation-home .brand{width:140px}
+ .motion-home{padding:clamp(24px,100svh - 300px,180px) 24px 45px}.motion-home .navigation-home{width:100%;height:205px}
  .motion-home .navigation-home>a:not(.brand){font-size:clamp(24px,8vw,29px);top:160px;padding:12px 0}
  .motion-home .navigation-home .nav-works{left:12px}.motion-home .navigation-home .nav-contact{right:12px}
  .motion-home .line-orange{left:12px;right:calc(50% + 42px);top:110px;height:4px}.motion-home .line-blue{left:calc(50% + 65px);right:12px;top:134px;height:4px}
@@ -82,7 +83,7 @@
  .motion-contact .contact-email{padding:10px 0;margin:-10px 0}
 }
 /* Windows high contrast keeps Elena's orange and blue bars; otherwise they vanish and leave notches in the logo. */
-@media(forced-colors:active){.motion-home .line{forced-color-adjust:none}}
+@media(forced-colors:active){.motion-home .line{forced-color-adjust:none}.motion-home .navigation-home:has(.brand:focus-visible)::after{outline-color:Highlight}}
 @media(prefers-reduced-motion:reduce){
  .magnetic-inner{transform:none!important}.project-frame img,.project-arrow{scale:none!important;translate:none!important}
  .project-cta-label::after{scale:1 1!important;opacity:0}.project-row:is(:hover,:focus-visible) .project-cta-label::after{opacity:1}
