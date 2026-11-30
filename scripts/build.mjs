@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile, mkdir, cp, rm } from 'node:fs/promises';
 import { render } from '../src/templates.mjs';
 import { renderElena, elenaPages } from '../src/elena.mjs';
-import { renderMotion, motionPages, sitePages, siteOrigin } from '../src/motion.mjs';
+import { renderMotion, motionPages, sitePages, siteOrigin, icons } from '../src/motion.mjs';
 const content = JSON.parse(await readFile(new URL('../content/site.json', import.meta.url), 'utf8'));
 const root = new URL('../dist/', import.meta.url);
 await mkdir(root, { recursive: true });
@@ -49,7 +49,10 @@ for (const page of sitePages) {
  await mkdir(folder, {recursive:true});
  await writeFile(new URL('index.html', folder), renderMotion(page, elena, {site:true, assetVersion}));
 }
-await writeFile(new URL('404.html', site), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Page not found — ${elena.brand}</title></head><body style="margin:0;min-height:100svh;display:grid;place-items:center;font:20px/1.4 Arial,sans-serif;color:#111;background:#fff;text-align:center"><main><p>This page isn’t here.</p><p><a href="/" style="color:#002fa7">${elena.brand} →</a></p></main></body></html>`);
+// GitHub Pages serves 404.html at whatever address was missing, so its links start at the site root.
+const fromRoot = file => `/${file}`, v = `?v=${assetVersion}`;
+await writeFile(new URL('404.html', site), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex"><title>Page not found — ${elena.brand}</title>${icons(fromRoot)}<link rel="stylesheet" href="/motion/elena-base.css${v}"><link rel="stylesheet" href="/motion/motion.css${v}"></head><body class="motion-page page-missing"><main id="main" class="contact motion-contact" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px"><a class="missing-home" href="/" aria-label="${elena.brand} — Home"><img src="/motion/images/lele-logo-420.webp" width="98" height="98" alt=""></a><h1 style="font-size:inherit;font-weight:700">Page not found</h1><p style="margin:0">This page isn’t here.</p><p style="margin:0"><a class="missing-link" href="/" style="display:inline-block;padding:12px 0">Go to the ${elena.brand} home page <span aria-hidden="true">→</span></a></p></main></body></html>`);
+await cp(new URL('../public/motion/icons/favicon.ico', import.meta.url), new URL('favicon.ico', site));
 await writeFile(new URL('robots.txt', site), `User-agent: *\nAllow: /\n\nSitemap: ${siteOrigin}sitemap.xml\n`);
 await writeFile(new URL('sitemap.xml', site), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitePages.map(page => `  <url><loc>${siteOrigin}${page}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log('Built LELE Films: /quiet/, /studio/, /elena/, and /motion/ in dist/; the public website in site/');
