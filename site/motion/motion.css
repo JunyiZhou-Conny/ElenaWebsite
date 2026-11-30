@@ -51,7 +51,7 @@
 @media(max-width:760px){.motion-contact{font-size:17px;line-height:1.55}}
 @media(max-width:600px){
  .edition-footer{padding:24px;font-size:10px;gap:12px;letter-spacing:0}.edition-footer a{padding:10px 0;margin:-10px 0}
- .motion-home{padding:180px 24px 45px}.motion-home .navigation-home{width:100%;height:205px}.motion-home .navigation-home .brand{width:140px}
+ .motion-home{padding:clamp(24px,100svh - 300px,180px) 24px 45px}.motion-home .navigation-home{width:100%;height:205px}.motion-home .navigation-home .brand{width:140px}
  .motion-home .navigation-home>a:not(.brand){font-size:clamp(24px,8vw,29px);top:160px;padding:12px 0}
  .motion-home .navigation-home .nav-works{left:12px}.motion-home .navigation-home .nav-contact{right:12px}
  .motion-home .line-orange{left:12px;right:calc(50% + 42px);top:110px;height:4px}.motion-home .line-blue{left:calc(50% + 65px);right:12px;top:134px;height:4px}
@@ -69,6 +69,7 @@
 /* Touch screens keep a hover state after a tap; the shared stylesheet's hover colours are undone here so a tapped label does not stay coloured. */
 @media(hover:none),(pointer:coarse){.motion-page .navigation>.nav-works:hover,.motion-page .navigation>.nav-contact:hover{color:inherit}.motion-contact .contact-email:hover{text-decoration:none}}
 @media(pointer:coarse){
+ .motion-contact{padding-bottom:104px}
  .copy-line .text-button,.edition-footer a,.instagram-line a,.film-next a{display:inline-block;padding:14px 0;margin:-14px 0}
  .press-list a{display:inline-block;padding:11px 0;margin:-11px 0}.motion-contact .copy-line{margin-top:18px!important}
  .edition-footer a{padding-block:15px;margin-block:-15px}

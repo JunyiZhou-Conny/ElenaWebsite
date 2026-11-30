@@ -53,3 +53,16 @@ Not tested: real touch hardware, real trackpads and mice, 120Hz displays (motion
 The GitHub Pages workflow publishes `site/` on a merge to `main`. Sites comparison hosting remains a separate deployment. Domain/DNS settings were not changed by this review.
 
 - Live deployment check caught a returning-browser cache problem: new HTML was using cached old motion CSS. The build now adds a content-derived version to the motion CSS/JS URLs, in both preview and public output, so a changed asset has a fresh browser/CDN cache key. Local-reference validation resolves versioned URLs correctly.
+
+## 2026-11-30 — Edition 04 round 1: page changes and layout
+
+Method: headless Chromium (Playwright), the public `site/` build compared with the previous build. Page changes were recorded slowed 20× and scored by "flicker pixels" (pixels that are the same before and after but change in between).
+
+- Links to the page already open (logo on Home, Works on Works, Contact on Contact, also with `#main` or `?utm_source=…` in the address) no longer play the page fade: flicker 3,600–13,400 px → 0 at 1440×900 and 390×844.
+- Back to the bottom of the film page no longer throws the cover, logo and labels off screen: 169,000 → 4,500 px (desktop), 56,000 → 3,100 px (phone). The check for the arriving page runs from `<head>` so it is in place even when `motion.js` arrives late. Page changes between different pages are unchanged.
+- Home fits without scrolling at 1280×700, 1440×760 and 1024×768; the whole logo shows on phones held sideways (568×320 to 844×390). Tablets 761–1120px: labels scale (CONTACT is 73px from the logo at 768px, was 18px) and keep their distance above the bars. Phones: the intro is three balanced lines and the founder's name no longer splits; WORKS and CONTACT are 42px apart at 320px (was 17px).
+- Press links still show the raw URLs, now wrapping after slashes: mid-word breaks at 390px 4 → 0.
+- Touch: tapped Works, Contact and the email no longer stay coloured; neighbouring tap areas no longer overlap (email/Copy and press links, 6px → 0).
+- An independent review (34 widths × 12 heights × 4 pages, keyboard, reduced motion, back/forward cache) found no regressions; its three small findings are fixed above. `dist/elena`, `dist/quiet`, `dist/studio` are byte-identical to the previous build.
+
+Not tested: Safari, Firefox, real phones.
