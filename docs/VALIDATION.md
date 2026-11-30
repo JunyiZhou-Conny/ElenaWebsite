@@ -66,3 +66,23 @@ Method: headless Chromium (Playwright), the public `site/` build compared with t
 - An independent review (34 widths × 12 heights × 4 pages, keyboard, reduced motion, back/forward cache) found no regressions; its three small findings are fixed above. `dist/elena`, `dist/quiet`, `dist/studio` are byte-identical to the previous build.
 
 Not tested: Safari, Firefox, real phones.
+
+## 2026-11-30 — Edition 04 round 2: lighter and faster
+
+Method: headless Chromium, cold loads with the cache off; "phone" is 390×844 at 3× on slow 4G (150ms, 1.6Mbps) with the CPU slowed 4×. Compared with the round 1 build.
+
+| Page | Desktop download | Phone: largest content shown |
+| --- | --- | --- |
+| Home | 256 → 107 KB | 0.95 → 0.80 s |
+| Works | 262 → 137 KB | 2.17 → 1.50 s |
+| Film | 1,060 → 477 KB | 2.82 → 2.01 s |
+| Contact | 256 → 108 KB | 0.85 → 0.82 s |
+
+- Fonts: Elena's fonts trimmed to the characters the pages use and saved as woff2 in `public/motion/fonts/` (with their OFL licences; none reserves its name). Edition 04 gets a built copy of `elena.css` without the original font rules (`motion/elena-base.css`), so each page loads only the trimmed files. `/elena/` still uses the originals.
+- Director portrait as WebP (360 KB → 16 KB) and the navigation logo as a 420px WebP (28 KB → 8 KB). Full-page screenshots before and after differ only in a few hundred anti-aliased pixels at the logo's edge; text renders identically.
+- The film page cover shows the blurred placeholder while it loads; the Works still fades in over 160ms instead of 320ms.
+- Hovering the Works link also loads the Works still for this screen: hover then click on slow 4G shows the still after 44ms (was about 710ms).
+- Retired sticker artwork and the original font files are no longer published in `site/`.
+- Round 1 page-change checks repeated on this build with the same results; `npm run check` now also verifies the trimmed fonts, responsive image candidates and that Edition 04 does not load the original fonts.
+
+Not tested: Safari, Firefox, real phones.
