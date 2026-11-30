@@ -67,7 +67,23 @@ for(const page of sitePages){
  // Responsive candidates, including the still the Works link warms in advance.
  for(const [,list] of html.matchAll(/(?:srcset|data-still-srcset)="([^"]+)"/g))for(const candidate of list.split(','))await access(resolve(dirname(filename),candidate.trim().split(/\s+/)[0]));
 }
-for(const file of ['404.html','robots.txt','sitemap.xml'])await access(resolve(root,'site',file));
+for(const file of ['404.html','robots.txt','sitemap.xml','favicon.ico'])await access(resolve(root,'site',file));
+// Search and sharing: each page describes itself briefly, the link-preview picture exists, and structured data is valid JSON.
+const descriptions=new Set();
+for(const page of sitePages){
+ const html=await readFile(resolve(root,'site',page,'index.html'),'utf8');
+ const description=html.match(/<meta name="description" content="([^"]*)"/)?.[1];
+ assert(description&&description.length<=200,'Each public page needs a short description: site/'+page);
+ descriptions.add(description);
+ const image=html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+ assert(image?.startsWith(siteOrigin),'Missing link-preview picture: site/'+page);
+ await access(resolve(root,'site',image.slice(siteOrigin.length)));
+ for(const [,json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))JSON.parse(json);
+}
+assert.equal(descriptions.size,sitePages.length,'Public pages need different descriptions');
+// The not-found page is served at any address, so its own links start at the site root.
+const missing=await readFile(resolve(root,'site/404.html'),'utf8');
+for(const [,target] of missing.matchAll(/(?:href|src)="(\/[^"]*)"/g))await access(resolve(root,'site','.'+target.split(/[?#]/)[0].replace(/\/$/,'/index.html')));
 // Edition 04's own trimmed fonts must exist next to its stylesheet in both deployments, and its copy of the shared styles must not declare the original fonts a second time.
 for(const folder of ['site/motion','dist/motion']){
  const css=await readFile(resolve(root,folder,'motion.css'),'utf8');

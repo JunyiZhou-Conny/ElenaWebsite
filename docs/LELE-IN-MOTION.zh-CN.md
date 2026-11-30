@@ -34,6 +34,8 @@
 | `src/motion.js` | 轻柔导航、页面预加载、作品图片载入和复制邮箱 |
 | `public/motion/images/elena-director.webp` | 导演照片，从 Elena 提供的 review 截图提取，354 × 632px（WebP，约 16 KB） |
 | `public/motion/images/lele-logo-420.webp` | 第四版导航用的 logo，由原始 logo 缩小为 420px WebP，画面不变 |
+| `public/motion/icons/` | 网站图标：由原始 logo 裁成正方形，含 32px、180px（iPhone 主屏幕）、512px 与 `favicon.ico` |
+| `public/motion/images/og-goodbye-yiwu.jpg` | 链接预览图：影片封面裁成 1200 × 630 JPEG，用于在社交软件和聊天中分享链接 |
 | `public/motion/fonts/` | 第四版专用字体：原始字体只保留页面用到的拉丁字符、标点和箭头，转为 woff2，附原 OFL 许可证 |
 | `public/elena/` | 沿用的原始 logo、字体与真实剧照（第三版继续使用原始字体） |
 | `public/motion/stickers/` | 早期设计的贴纸素材；当前页面不显示 |

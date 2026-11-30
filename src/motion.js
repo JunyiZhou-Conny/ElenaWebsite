@@ -71,6 +71,8 @@ if (copy && navigator.clipboard && window.isSecureContext) {
   let restore = 0;
   copy.hidden = false;
   copy.addEventListener('click', async () => {
+    // Clearing first makes a screen reader announce the message again on a second press.
+    status.textContent = '';
     try {
       await navigator.clipboard.writeText(copy.dataset.copy);
       copy.textContent = 'Copied'; status.textContent = 'Email address copied.';
@@ -81,6 +83,6 @@ if (copy && navigator.clipboard && window.isSecureContext) {
       copy.textContent = finePointer.matches ? 'Selected. Press Ctrl or ⌘ and C to copy' : 'Selected. Choose Copy to finish'; status.textContent = 'Email address selected.';
     }
     clearTimeout(restore);
-    restore = setTimeout(() => { copy.textContent = label; }, 2400);
+    restore = setTimeout(() => { copy.textContent = label; status.textContent = ''; }, 2400);
   });
 }

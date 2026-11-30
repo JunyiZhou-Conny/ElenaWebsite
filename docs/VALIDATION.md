@@ -86,3 +86,16 @@ Method: headless Chromium, cold loads with the cache off; "phone" is 390×844 at
 - Round 1 page-change checks repeated on this build with the same results; `npm run check` now also verifies the trimmed fonts, responsive image candidates and that Edition 04 does not load the original fonts.
 
 Not tested: Safari, Firefox, real phones.
+
+## 2026-11-30 — Edition 04 rounds 3 and 4: accessibility, details, search and sharing
+
+Method: headless Chromium against the public `site/` build, compared with the round 2 build.
+
+- Keyboard: on the home page the logo's focus ring is drawn above the orange and blue bars (the logo is now centred without a transform; its position is identical at 15 widths from 320 to 2560px). "Skip to content" now moves focus: to the introduction on Home and to the main content elsewhere, so the next Tab reaches the first content link.
+- Screen readers: the logo is announced once ("LeLe Films — Home"); the Copy button's status message clears after 2.4s and is re-announced on a second press; Chinese text is marked `zh-Hans`; the browser tab title spells out "(working title)" while the page heading keeps "(wt)".
+- Windows high contrast (forced colours): the orange and blue bars stay visible instead of vanishing and leaving notches in the logo.
+- Details: the Works "View film →" arrow is centred on its label (it sat about 6px low); the film page's bottom links share a baseline; the logline no longer ends on a single word.
+- Full-page screenshots: Home and Contact are pixel-identical to round 2; Works and the film page differ only at the arrow, the logline wrap and the bottom links. Page-change recordings repeat round 1's results.
+- Search and sharing: each page has its own short description; link previews use a 1200 × 630 JPEG of the cover with its size declared; square icons (32, 180, 512px and `favicon.ico`) replace the 800 × 799 logo; structured data describes the company (home) and the film (film page) using only facts already on the site. The "page not found" page uses the site's fonts and logo and links home. `npm run check` validates the descriptions, preview picture, structured data and the not-found page's links.
+
+Not tested: Safari, Firefox, real phones, screen-reader speech (the accessibility tree was checked).
